@@ -235,7 +235,7 @@ class WhiteboardEngine:
         transcripts: list[TranscriptEntry],
     ) -> WhiteboardState:
         """新しい発言でホワイトボードを更新."""
-        new_transcripts = transcripts[self.last_update_index:]
+        new_transcripts = transcripts[self.last_update_index :]
         if not new_transcripts:
             return self.state
 

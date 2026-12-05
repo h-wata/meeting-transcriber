@@ -137,8 +137,8 @@ def show_config(config: Config) -> None:
     print()
 
 
-def parse_args() -> argparse.Namespace:
-    """コマンドライン引数をパースする."""
+def build_parser() -> argparse.ArgumentParser:
+    """コマンドライン引数パーサーを構築する."""
     parser = argparse.ArgumentParser(
         description='リアルタイム議事録生成ツール',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -322,7 +322,12 @@ def parse_args() -> argparse.Namespace:
         help='Web UIモードでブラウザを自動起動しない',
     )
 
-    return parser.parse_args()
+    return parser
+
+
+def parse_args() -> argparse.Namespace:
+    """コマンドライン引数をパースする."""
+    return build_parser().parse_args()
 
 
 def parse_transcript_file(path: Path) -> list:

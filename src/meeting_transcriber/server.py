@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import logging
 import re
 import secrets
@@ -20,6 +21,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from meeting_transcriber.audio import AudioRecorder
     from meeting_transcriber.config import Config
     from meeting_transcriber.minutes import MinutesUpdater
@@ -677,6 +680,21 @@ class _SaveBody(BaseModel):
     filename: str | None = None
     output_dir: str | None = None
     kind: str = 'transcript'  # 'transcript' / 'minutes' / 'both'
+
+
+class _NoSignalServer(uvicorn.Server):
+    """SIGINT/SIGTERM を登録しない uvicorn.Server（自前の Ctrl-C ハンドラを生かす. ADR-0004）.
+
+    uvicorn < 0.29 は install_signal_handlers()、それ以降は capture_signals() でハンドラを上書きする。
+    両方を無効化する。tests/test_architecture.py が実際にハンドラが保たれることを検証する。
+    """
+
+    def install_signal_handlers(self) -> None:
+        return
+
+    @contextlib.contextmanager
+    def capture_signals(self) -> Iterator[None]:
+        yield
 
 
 class WebUIServer:
@@ -1628,12 +1646,6 @@ class WebUIServer:
         )
 
         outer = self
-
-        class _NoSignalServer(uvicorn.Server):
-            def install_signal_handlers(self) -> None:
-                # uvicorn の上書きを抑止して自前ハンドラを使う
-                return
-
         self._server = _NoSignalServer(config)
 
         # 1回目: 自前の _shutdown を別スレッドで起動（議事録保存などを実行）

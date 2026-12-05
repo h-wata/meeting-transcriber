@@ -88,3 +88,14 @@ suppress-dummy-args = true
 [tool.ruff.format]
 quote-style = "single"
 line-ending = "lf"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:fastapi.*"]
