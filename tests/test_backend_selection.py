@@ -1,4 +1,4 @@
-"""Backend selection invariants (formerly spec.md §3.3.1/§3.3.7, ADR-0001).
+"""Backend selection invariants.
 
 - auto order: local OpenAI-compat -> claude-agent -> claude-cli -> api
 - a cloud OpenAI-compat endpoint is never chosen by auto (no silent paid fallback)

@@ -224,7 +224,7 @@ transcript_only: false
 
 ## 補足
 
-- **セッション継続**: Claude Code CLI 使用時、会議1回 = 1セッション ID で `--session-id` 付き呼び出し → プロンプトキャッシュ有効化。設定不要。詳細は [docs/adr/0001-claude-cli-auth-and-billing.md](docs/adr/0001-claude-cli-auth-and-billing.md)
+- **セッション継続**: Claude Code CLI 使用時、会議1回 = 1セッション ID で `--session-id` 付き呼び出し → プロンプトキャッシュ有効化。設定不要。`ANTHROPIC_API_KEY` は子プロセスから外し、Max プランのログインで動かします
 - **コスト可視化**: `claude -p --output-format json` から `total_cost_usd` を取得し、Web UI ステータスバーに累計表示
 
 ## トラブルシューティング

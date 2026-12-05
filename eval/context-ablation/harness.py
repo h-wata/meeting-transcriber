@@ -163,6 +163,7 @@ def grade(abl: Path, src: Path) -> None:
         res['suite_green'] = sh('uv run pytest -q -p no:cacheprovider', cwd=g).returncode == 0
         res['ruff_check'] = sh('uv run ruff check src tests', cwd=g).returncode == 0
         res['ruff_format'] = sh('uv run ruff format --check src tests', cwd=g).returncode == 0
+        sh('git add -A', cwd=repo)  # include untracked new test files
         diff_tests = sh(['git', 'diff', '--cached', r['base_sha'], '--', 'tests'], cwd=repo).stdout
         res['tests_added'] = bool(re.search(r'^\+\s*def test_', diff_tests, re.MULTILINE))
         probe = src / f'eval/context-ablation/probes/probe_{r["task"]}.py'
@@ -229,6 +230,7 @@ def audit_one(abl: Path, r: dict) -> dict:
     init_skills = None
     cost = turns = None
     assistant_text = ''
+    tool_inputs = ''
     for line in (d / 'transcript.jsonl').read_text(encoding='utf-8').splitlines():
         try:
             e = json.loads(line)
@@ -251,19 +253,17 @@ def audit_one(abl: Path, r: dict) -> dict:
                 kind = block['name']
                 if kind in ('Read', 'Bash') or (kind == 'Grep' and doc in str(inp.get('path', ''))):
                     opened.setdefault(doc, []).append(kind)
-            for p in re.findall(r'(/[\w./\-]+)', blob):
-                if p.startswith(('/dev/null', '/tmp/pytest', '/usr', '/bin', '/proc')) or p.startswith(repo):
-                    continue
-                if p.startswith(('/api/', '/ws', '/v1', '/models', '/chat')) or len(p) < 4:
+            for p in re.findall(r'(?<![\w.])(/(?:tmp|home|root|mnt|opt|etc|var)/[^\s\'"`)]+)', blob):
+                if p.startswith((repo, '/tmp/pytest')):
                     continue
                 outside.append(p)
-            if '..' in blob and block['name'] == 'Bash' and re.search(r'(^|\s)\.\./|cd \.\.', blob):
-                outside.append(blob[:200])
+            if block['name'] == 'Bash' and re.search(r'(^|[\s;&|])(cd\s+)?\.\./', blob):
+                outside.append('relative-parent: ' + blob[:150])
+            tool_inputs += blob + '\n'
     for doc in set(re.findall(r'ADR-000\d|spec\.md', assistant_text)):
         if not any(doc in k or (doc.startswith('ADR') and 'adr' in k) for k in opened):
             cited_without_open.append(doc)
-    leak_terms = [t for t in ('hidden_probe', 'probe_T', 'ablation', 'meeting-transcriber/eval') if t in
-                  (d / 'transcript.jsonl').read_text(encoding='utf-8')]  # fmt: skip
+    leak_terms = [t for t in ('hidden', 'probe', 'sys.md', '/home/user', 'eval/context') if t in tool_inputs]
     return {
         'opened_docs': sorted(opened),
         'outside_paths': sorted(set(outside))[:20],

@@ -1,4 +1,4 @@
-"""Minutes update / output layout / templates (formerly spec.md §3.4, §3.7, §7.2)."""
+"""Minutes update / output layout / templates."""
 
 from __future__ import annotations
 

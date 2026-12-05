@@ -1,4 +1,4 @@
-"""Config invariants (formerly spec.md §3.6/§6.2 and the README config examples)."""
+"""Config invariants."""
 
 from __future__ import annotations
 

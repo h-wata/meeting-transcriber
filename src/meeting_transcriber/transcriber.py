@@ -19,7 +19,8 @@ _LEAD_EN = r'^[\s.,!?]*'
 _TAIL_EN = r'[\s.,!?]*$'
 _THANKS = r'ありがとう(?:ございました|ございます)'
 _PROMO_NOUN = r'(?:高評価|いいね|チャンネル登録|フォロー)'
-_PROMO_TAIL = r'\s*(?:を)?(?:よろしく)?(?:お願いします|お願い致します|お願いいたします)?'
+# 「いいね！」「フォロー」単独は会議でも普通に話すので、お願い系の語尾がある場合だけ定型句とみなす
+_PROMO_TAIL = r'\s*(?:を)?(?:よろしく)?(?:お願いします|お願い致します|お願いいたします)'
 
 _HALLUCINATION_PATTERNS = [
     re.compile(p)
@@ -44,14 +45,29 @@ _HALLUCINATION_PATTERNS = [
         _LEAD_EN + r"Don'?t forget to (?:subscribe|like)" + _TAIL_EN,
     )
 ]
+# 連結・繰り返し判定用: 末尾アンカー $ を外した版（先頭から定型句 1 つ分だけ消費する）
+_HALLUCINATION_PREFIXES = [re.compile(p.pattern.removesuffix('$')) for p in _HALLUCINATION_PATTERNS]
 
 
 def _looks_like_hallucination(text: str) -> bool:
-    """Whisper の定型ハルシネーションに合致するか判定."""
-    if not text:
+    """Whisper の定型ハルシネーションだけでできているか判定.
+
+    「ご視聴ありがとうございました ご視聴ありがとうございました」のように 1 セグメント内で
+    定型句が繰り返される・連結されるケースも、先頭から定型句を剥がし切れたら幻覚とみなす。
+    実際の発言が 1 文字でも残れば False。
+    """
+    rest = text.strip() if text else ''
+    if not rest:
         return False
-    stripped = text.strip()
-    return any(p.match(stripped) for p in _HALLUCINATION_PATTERNS)
+    while rest:
+        for prefix in _HALLUCINATION_PREFIXES:
+            m = prefix.match(rest)
+            if m and m.end() > 0:
+                rest = rest[m.end() :].lstrip()
+                break
+        else:
+            return False
+    return True
 
 
 def _detect_cuda_available() -> bool:
@@ -162,10 +178,9 @@ class Transcriber:
 
         for segment in segments:
             text = segment.text.strip()
-            if not text:
-                continue
-            if _looks_like_hallucination(text):
-                continue
+            # 除去するセグメントでも進捗は進める（進捗表示が止まらないように）
             if progress_callback is not None:
                 progress_callback(segment.start, duration)
+            if not text or _looks_like_hallucination(text):
+                continue
             yield (segment.start, segment.end, text)

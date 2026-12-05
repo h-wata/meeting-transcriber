@@ -1,4 +1,4 @@
-"""Web UI security & session flow (formerly spec.md §3.8, ADR-0003, commit e6eb327).
+"""Web UI security & session flow.
 
 - Host header allow-list (DNS rebinding) -> 421
 - Origin check on every non-GET/HEAD/OPTIONS request (CSRF) -> 403

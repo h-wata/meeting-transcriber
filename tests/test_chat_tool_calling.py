@@ -1,4 +1,4 @@
-"""AI chat via OpenAI-compatible tool calling (formerly ADR-0002).
+"""AI chat via OpenAI-compatible tool calling.
 
 - exactly one system message is sent (vLLM/Qwen reject several -> HTTP 400)
 - the minutes system_prompt never leaks into the chat path
