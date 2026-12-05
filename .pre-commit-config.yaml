@@ -39,3 +39,12 @@ repos:
       - id: isort
         name: isort (python)
         args: ['--sp', 'pyproject.toml', '--src', 'src']
+
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest
+        entry: uv run pytest
+        language: system
+        pass_filenames: false
+        types: [python]

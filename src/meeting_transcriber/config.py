@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -206,36 +207,5 @@ class Config:
         return cls.from_file(config_path)
 
     def merge_args(self, **kwargs) -> Config:
-        """コマンドライン引数をマージした新しいConfigを返す."""
-        data = {
-            'model_size': self.model_size,
-            'language': self.language,
-            'compute_device': self.compute_device,
-            'step_duration': self.step_duration,
-            'window_duration': self.window_duration,
-            'sample_rate': self.sample_rate,
-            'device_id': self.device_id,
-            'realtime_display': self.realtime_display,
-            'backend': self.backend,
-            'local_llm': self.local_llm,
-            'output_dir': self.output_dir,
-            'filename_format': self.filename_format,
-            'simple_output_dir': self.simple_output_dir,
-            'open_after': self.open_after,
-            'template': self.template,
-            'templates_dir': self.templates_dir,
-            'auto_update': self.auto_update,
-            'update_interval': self.update_interval,
-            'version_history': self.version_history,
-            'transcript_only': self.transcript_only,
-            'hotwords_enabled': self.hotwords_enabled,
-            'hotwords': self.hotwords,
-            'hotword_min_question_length': self.hotword_min_question_length,
-            'whiteboard': self.whiteboard,
-            'whiteboard_port': self.whiteboard_port,
-            'whiteboard_host': self.whiteboard_host,
-        }
-        for key, value in kwargs.items():
-            if value is not None:
-                data[key] = value
-        return Config(**data)
+        """コマンドライン引数をマージした新しいConfigを返す（None の引数は無視）."""
+        return dataclasses.replace(self, **{k: v for k, v in kwargs.items() if v is not None})

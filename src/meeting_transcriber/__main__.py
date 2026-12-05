@@ -56,14 +56,15 @@ from pathlib import Path  # noqa: E402
 
 from dotenv import load_dotenv  # noqa: E402
 
-from meeting_transcriber.audio import AudioRecorder  # noqa: E402
 from meeting_transcriber.config import Config  # noqa: E402
-from meeting_transcriber.main import MeetingTranscriber  # noqa: E402
 from meeting_transcriber.templates import TemplateManager  # noqa: E402
 
 
 def list_devices() -> None:
     """利用可能な音声デバイスを表示する."""
+    # 音声デバイスのない環境でも --help やバッチ処理が動くよう、録音系は使う時だけ import する
+    from meeting_transcriber.audio import AudioRecorder
+
     devices = AudioRecorder.list_devices()
     print('利用可能な入力デバイス:')
     print('-' * 60)
@@ -137,8 +138,8 @@ def show_config(config: Config) -> None:
     print()
 
 
-def parse_args() -> argparse.Namespace:
-    """コマンドライン引数をパースする."""
+def build_parser() -> argparse.ArgumentParser:
+    """コマンドライン引数パーサーを構築する."""
     parser = argparse.ArgumentParser(
         description='リアルタイム議事録生成ツール',
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -322,7 +323,12 @@ def parse_args() -> argparse.Namespace:
         help='Web UIモードでブラウザを自動起動しない',
     )
 
-    return parser.parse_args()
+    return parser
+
+
+def parse_args() -> argparse.Namespace:
+    """コマンドライン引数をパースする."""
+    return build_parser().parse_args()
 
 
 def parse_transcript_file(path: Path) -> list:
@@ -657,6 +663,8 @@ def main() -> int:
         merge_kwargs['whiteboard_port'] = args.whiteboard_port
 
     config = config.merge_args(**merge_kwargs)
+
+    from meeting_transcriber.main import MeetingTranscriber
 
     try:
         transcriber = MeetingTranscriber(config)

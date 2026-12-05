@@ -78,3 +78,14 @@ graceful shutdown が WS 待ちで詰まるケースの保険として、`_force
 - ユーザーが kill コマンドで対処すれば動く
 - 通常運用 (毎回会議ごとに起動・終了) では負荷が大きすぎる
 - → 採用しない
+
+## 追記 (2026-12-05): uvicorn 0.29+ で対策が無効化されていた
+
+「悪い点」で懸念した upstream の変更が実際に起きていた。uvicorn 0.29 以降は `install_signal_handlers()` が廃止され、
+`Server.run()` 内の `capture_signals()` コンテキストマネージャで SIGINT/SIGTERM を上書きする。
+`install_signal_handlers` だけを no-op にしていた `_NoSignalServer` は何も抑止しておらず、自前の Ctrl-C ハンドラ
+（1 回目 graceful / 2 回目強制終了 / 8 秒タイムアウト）は効いていなかった。
+
+- 対応: `_NoSignalServer` をモジュールレベルに移し、`install_signal_handlers` と `capture_signals` の両方を無効化
+- 再発防止: `tests/test_architecture.py::test_uvicorn_does_not_steal_sigint` が「uvicorn 起動処理の後も自前ハンドラが残る」ことを振る舞いで検証する。
+  upstream が再びフック名を変えればこのテストが落ちる

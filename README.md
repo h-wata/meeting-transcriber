@@ -100,17 +100,11 @@ meeting-transcriber -t 1on1               # テンプレート (default/1on1/bra
 
 `--web` で `http://127.0.0.1:8765` がブラウザで開きます。3カラム構成（文字起こし+ログ ／ 議事録プレビュー ／ AIチャット）。
 
-`-w, --web-host`, `--web-port`, `--no-browser` で挙動を調整可能。
+`--web-host`, `--web-port`, `--no-browser` で挙動を調整可能。
 
-### キー操作（TUI / Web UI 共通）
+### キー操作
 
-| キー | 機能 |
-| --- | --- |
-| `u` / `f` | 差分更新 / フル更新 |
-| `s` | 保存 |
-| `p` | 一時停止/再開 |
-| `q` | 終了 |
-| `c` | コマンド入力（TUI のみ、Claude に修正指示） |
+ショートカットは Web UI では各ボタンのキーヒント、TUI ではフッターに表示されます（`?` で TUI ヘルプ）。
 
 ### 音声/動画ファイル入力
 
@@ -230,7 +224,7 @@ transcript_only: false
 
 ## 補足
 
-- **セッション継続**: Claude Code CLI 使用時、会議1回 = 1セッション ID で `--session-id` 付き呼び出し → プロンプトキャッシュ有効化。設定不要。詳細は [docs/adr/0001-claude-cli-auth-and-billing.md](docs/adr/0001-claude-cli-auth-and-billing.md)
+- **セッション継続**: Claude Code CLI 使用時、会議1回 = 1セッション ID で `--session-id` 付き呼び出し → プロンプトキャッシュ有効化。設定不要。`ANTHROPIC_API_KEY` は子プロセスから外し、Max プランのログインで動かします（[ADR-0001](docs/adr/0001-claude-cli-auth-and-billing.md)）
 - **コスト可視化**: `claude -p --output-format json` から `total_cost_usd` を取得し、Web UI ステータスバーに累計表示
 
 ## トラブルシューティング
