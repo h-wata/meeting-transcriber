@@ -1,4 +1,4 @@
-"""Structural rules that used to live only in prose (old spec / ADRs: `git log -- spec.md docs/adr`).
+"""Structural rules that used to live only in prose (rationale: docs/adr/0002, 0004).
 
 Each test here is a cheap tripwire: it fails when code or an upstream dependency drifts
 away from a decision, so the decision text no longer has to sit in an agent's context.
@@ -38,7 +38,7 @@ def test_audio_path_has_no_network_imports(module: str) -> None:
 
 
 def test_uvicorn_does_not_steal_sigint() -> None:
-    """Our Ctrl-C handler (graceful save, 2nd press = force exit) must survive uvicorn startup."""
+    """docs/adr/0004: our Ctrl-C handler (graceful save, 2nd press = force exit) must survive uvicorn startup."""
     from meeting_transcriber.server import _NoSignalServer
 
     server = _NoSignalServer(uvicorn.Config(app=lambda *_: None))

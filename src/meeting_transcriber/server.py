@@ -683,7 +683,7 @@ class _SaveBody(BaseModel):
 
 
 class _NoSignalServer(uvicorn.Server):
-    """SIGINT/SIGTERM を登録しない uvicorn.Server（自前の Ctrl-C ハンドラを生かす）.
+    """SIGINT/SIGTERM を登録しない uvicorn.Server（自前の Ctrl-C ハンドラを生かす. docs/adr/0004）.
 
     uvicorn < 0.29 は install_signal_handlers()、それ以降は capture_signals() でハンドラを上書きする。
     両方を無効化する。tests/test_architecture.py が実際にハンドラが保たれることを検証する。

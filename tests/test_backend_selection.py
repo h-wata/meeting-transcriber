@@ -1,4 +1,4 @@
-"""Backend selection invariants.
+"""Backend selection invariants (rationale: docs/adr/0001).
 
 - auto order: local OpenAI-compat -> claude-agent -> claude-cli -> api
 - a cloud OpenAI-compat endpoint is never chosen by auto (no silent paid fallback)

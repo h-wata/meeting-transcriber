@@ -1,4 +1,4 @@
-"""ClaudeCLIBackend contract.
+"""ClaudeCLIBackend contract (rationale: docs/adr/0001).
 
 - ANTHROPIC_API_KEY is stripped so `claude -p` bills the Max-plan/OAuth path, never the API key
 - `--bare` is never passed (it disables OAuth/keychain auth)

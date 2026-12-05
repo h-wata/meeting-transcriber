@@ -1,4 +1,4 @@
-"""Web UI security & session flow.
+"""Web UI security & session flow (rationale for reset: docs/adr/0003).
 
 - Host header allow-list (DNS rebinding) -> 421
 - Origin check on every non-GET/HEAD/OPTIONS request (CSRF) -> 403

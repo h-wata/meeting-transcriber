@@ -6,7 +6,7 @@
 | ファイル | バイト | 種別 | 処置 |
 | --- | ---: | --- | --- |
 | spec.md | 53,918 | 仕様書 | **削除**（下表の通り全節が「言い換え」「強制可能→テスト化済み」「古い」のいずれか） |
-| docs/adr/0001-claude-cli-auth-and-billing.md | 5,960 | ADR | 強制可能部分はテスト化。残りはアブレーションで判定 |
+| docs/adr/0001-claude-cli-auth-and-billing.md | 5,960 | ADR | 強制可能部分はテスト化。コンテキストには載せず、人間向けの決定記録として残す |
 | docs/adr/0002-chat-tool-calling-via-local-llm.md | 6,736 | ADR | 同上 |
 | docs/adr/0003-save-and-reset-session-flow.md | 4,790 | ADR | 同上 |
 | docs/adr/0004-uvicorn-ctrl-c-shutdown-strategy.md | 5,360 | ADR | 同上（※テスト化の過程で実バグを検出） |
