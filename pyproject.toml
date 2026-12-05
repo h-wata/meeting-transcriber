@@ -84,6 +84,7 @@ suppress-dummy-args = true
 
 [tool.ruff.lint.per-file-ignores]
 "src/meeting_transcriber/server.py" = ["E501"]
+"eval/**" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "single"
