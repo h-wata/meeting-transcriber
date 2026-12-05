@@ -9,6 +9,8 @@ from __future__ import annotations
 import ast
 import re
 import signal
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -35,6 +37,13 @@ def _imported_roots(path: Path) -> set[str]:
 def test_audio_path_has_no_network_imports(module: str) -> None:
     """Privacy: raw audio is processed locally; only transcript text may leave the machine."""
     assert not _imported_roots(PKG / module) & NETWORK_MODULES
+
+
+def test_cli_import_does_not_touch_audio_devices() -> None:
+    """--help / --from-file / --input must work on machines without an audio server (CI, headless boxes)."""
+    code = 'import sys, meeting_transcriber.__main__ as m; m.build_parser(); print("sounddevice" in sys.modules)'
+    out = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == 'False'
 
 
 def test_uvicorn_does_not_steal_sigint() -> None:
